@@ -94,6 +94,32 @@ let windowed = false;
 let isDebugMode = extSettings?.get_boolean('debug-mode') ?? true;
 let changeWallpaperTimerId: number | null = null;
 
+const listWallpaperVideos = (directoryPath: string): string[] => {
+    const videoPaths: string[] = [];
+    const dir = Gio.File.new_for_path(directoryPath);
+
+    if (dir.query_file_type(Gio.FileQueryInfoFlags.NONE, null) !== Gio.FileType.DIRECTORY)
+        return videoPaths;
+
+    const enumerator = dir.enumerate_children(
+        'standard::*',
+        Gio.FileQueryInfoFlags.NONE,
+        null
+    );
+
+    let fileInfo: Gio.FileInfo | null;
+    while ((fileInfo = enumerator.next_file(null))) {
+        if (fileInfo.get_content_type()?.startsWith('video/')) {
+            const file = dir.get_child(fileInfo.get_name());
+            const path = file.get_path();
+            if (path)
+                videoPaths.push(path);
+        }
+    }
+
+    return videoPaths.sort();
+};
+
 const HanabiRendererWindow = GObject.registerClass(
     {GTypeName: 'HanabiRendererWindow'},
     class HanabiRendererWindow extends Gtk.ApplicationWindow {
@@ -179,6 +205,7 @@ const HanabiRenderer = GObject.registerClass(
                     : [];
 
                 if (!app.activeWindow) {
+                    this.maybeStartRandomWallpaper();
                     this.buildUI();
                     this.hanabiWindows.forEach(window => window.present());
                 }
@@ -733,30 +760,15 @@ const HanabiRenderer = GObject.registerClass(
 
         setAutoWallpaper(): void {
             let currentIndex = 0;
-            let videoPaths: string[] = [];
-            const dir = Gio.File.new_for_path(changeWallpaperDirectoryPath);
+            const videoPaths = listWallpaperVideos(changeWallpaperDirectoryPath);
 
-            if (dir.query_file_type(Gio.FileQueryInfoFlags.NONE, null) !== Gio.FileType.DIRECTORY)
-                return;
-
-            const enumerator = dir.enumerate_children(
-                'standard::*',
-                Gio.FileQueryInfoFlags.NONE,
-                null
-            );
-
-            let fileInfo: Gio.FileInfo | null;
-            while ((fileInfo = enumerator.next_file(null))) {
-                if (fileInfo.get_content_type()?.startsWith('video/')) {
-                    const file = dir.get_child(fileInfo.get_name());
-                    const path = file.get_path();
-                    if (path)
-                        videoPaths.push(path);
-                }
-            }
             if (videoPaths.length === 0)
                 return;
-            videoPaths = videoPaths.sort();
+
+            // In random mode, start the rotation from a random wallpaper
+            // instead of the first one in the sorted list.
+            if (changeWallpaperMode === 2)
+                currentIndex = Math.floor(Math.random() * videoPaths.length);
 
             const getRandomIndex = (actualIndex: number, videosLength: number): number => {
                 if (videosLength <= 1)
@@ -795,6 +807,23 @@ const HanabiRenderer = GObject.registerClass(
                     operation
                 );
             }
+        }
+
+        // In random mode the renderer would otherwise start with whatever
+        // video-path happened to be persisted (the last played wallpaper).
+        // Pick a random one instead, so a fresh start really is random.
+        private maybeStartRandomWallpaper(): void {
+            if (!changeWallpaper || changeWallpaperMode !== 2)
+                return;
+
+            const videoPaths = listWallpaperVideos(changeWallpaperDirectoryPath);
+            if (videoPaths.length === 0)
+                return;
+
+            const randomPath =
+                videoPaths[Math.floor(Math.random() * videoPaths.length)];
+            console.debug(`random mode: starting from a random wallpaper: ${randomPath}`);
+            extSettings?.set_string('video-path', randomPath);
         }
 
         get isPlaying(): boolean {
