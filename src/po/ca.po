@@ -7,132 +7,143 @@ msgstr ""
 "Project-Id-Version: gnome-ext-hanabi 1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-25 01:03+0900\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-16 21:51+0000\n"
+"Last-Translator: Sergi Asensio "
+"<asensionacher@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Catalan <https://hosted.weblate.org/projects/gnome-ext-hanabi/"
+"gnome-ext-hanabi/ca/>\n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: src/panelMenu.ts:73 src/panelMenu.ts:87
 msgid "Pause"
-msgstr ""
+msgstr "Pausa"
 
 #: src/panelMenu.ts:73 src/panelMenu.ts:87
 msgid "Play"
-msgstr ""
+msgstr "Reproduir"
 
 #: src/panelMenu.ts:94 src/panelMenu.ts:102
 msgid "Unmute Audio"
-msgstr ""
+msgstr "Activar l'àudio"
 
 #: src/panelMenu.ts:94 src/panelMenu.ts:102 src/prefs.ts:42
 msgid "Mute Audio"
-msgstr ""
+msgstr "Desactivar l'àudio"
 
 #: src/panelMenu.ts:109
 msgid "Next Wallpaper"
-msgstr ""
+msgstr "Fons de pantalla següent"
 
 #: src/panelMenu.ts:126
 msgid "Preferences"
-msgstr ""
+msgstr "Preferències"
 
 #: src/prefs.ts:38
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #: src/prefs.ts:43
 msgid "Volume Level"
-msgstr ""
+msgstr "Nivell de volum"
 
 #: src/prefs.ts:44
 msgid "Random Start Position"
-msgstr ""
+msgstr "Posició inicial aleatòria"
 
 #: src/prefs.ts:45
 msgid "Start playback from a random position each time a video starts"
 msgstr ""
+"Iniciar la reproducció des d'una posició aleatòria cada vegada que comença "
+"un vídeo"
 
 #: src/prefs.ts:46
 msgid "Show Panel Menu"
-msgstr ""
+msgstr "Mostra el menú del panell"
 
 #: src/prefs.ts:47
 msgid "Show on Lock Screen"
-msgstr ""
+msgstr "Mostra a la pantalla de bloqueig"
 
 #: src/prefs.ts:48
 msgid "Show the live wallpaper on the lock screen"
-msgstr ""
+msgstr "Mostra el fons de pantalla animat a la pantalla de bloqueig"
 
 #: src/prefs.ts:50
 msgid "Auto Pause"
-msgstr ""
+msgstr "Pausa automàtica"
 
 #: src/prefs.ts:53
 msgid "Pause on Window Focus"
-msgstr ""
+msgstr "Pausa en enfocar la finestra."
 
 #: src/prefs.ts:54
 msgid "Pause playback when any window is focused"
-msgstr ""
+msgstr "Pausar la reproducción quan qualsevol finestra tingui el focus"
 
 #: src/prefs.ts:56
 msgid "Low Battery Threshold"
-msgstr ""
+msgstr "Llindar de bateria baixa"
 
 #: src/prefs.ts:57
 msgid "Set the threshold percentage for low battery level"
-msgstr ""
+msgstr "Estableix el percentatge llindar per al nivell de bateria baixa"
 
 #: src/prefs.ts:58
 msgid "Pause on Media Player Playing"
-msgstr ""
+msgstr "Pausa la reproducció al reproductor multimèdia"
 
 #: src/prefs.ts:59
 msgid "Pause playback when an MPRIS media player is playing media"
 msgstr ""
+"Posa en pausa la reproducció quan un reproductor multimèdia MPRIS està "
+"reproduint contingut multimèdia"
 
 #: src/prefs.ts:61
 msgid "Wallpaper Changer"
-msgstr ""
+msgstr "Canviador de fons de pantalla"
 
 #: src/prefs.ts:63
 msgid "Change Wallpaper Automatically"
-msgstr ""
+msgstr "Canvia el fons de pantalla automàticament"
 
 #: src/prefs.ts:66
 msgid "Change Wallpaper Interval (minutes)"
-msgstr ""
+msgstr "Interval de canvi del fons de pantalla (minuts)"
 
 #: src/prefs.ts:69
 msgid "Overview"
-msgstr ""
+msgstr "Visió general"
 
 #: src/prefs.ts:71
 msgid "Corner Radius"
-msgstr ""
+msgstr "Radi de la cantonada"
 
 #: src/prefs.ts:72
 msgid ""
 "Rounded corner radius in pixels for workspace background in the overview"
 msgstr ""
+"Radi de les cantonades arrodonides en píxels per al fons de l'espai de "
+"treball a la vista general"
 
 #: src/prefs.ts:74
 msgid "Experimental"
-msgstr ""
+msgstr "Experimental"
 
 #: src/prefs.ts:76
 msgid "Experimental VA Plugin"
-msgstr ""
+msgstr "Plugin VA experimental"
 
 #: src/prefs.ts:77
 msgid ""
 "Enable VA decoders which improve performance for Intel/AMD Wayland users"
 msgstr ""
+"Habilita els decodificadors VA, que milloren el rendiment per als usuaris "
+"d'Intel/AMD a Wayland"
 
 #: src/prefs.ts:78
 msgid "NVIDIA Stateless Decoders"
@@ -140,86 +151,92 @@ msgstr ""
 
 #: src/prefs.ts:79
 msgid "Use new stateless NVIDIA decoders"
-msgstr ""
+msgstr "Utilitza els nous decodificadors NVIDIA sense estat"
 
 #: src/prefs.ts:81
 msgid "Developer"
-msgstr ""
+msgstr "Desenvolupador"
 
 #: src/prefs.ts:83
 msgid "Debug Mode"
-msgstr ""
+msgstr "Mode de depuració"
 
 #: src/prefs.ts:84
 msgid "Print debug messages to log"
-msgstr ""
+msgstr "Imprimeix missatges de depuració al registre"
 
 #: src/prefs.ts:85
 msgid "Prefer clappersink"
-msgstr ""
+msgstr "Prefereixo el clappersink"
 
 #: src/prefs.ts:86
 msgid "Prefer clappersink over gtk4paintablesink for video playback"
 msgstr ""
+"Preferir clappersink per sobre de gtk4paintablesink per a la reproducció de "
+"video"
 
 #: src/prefs.ts:87
 msgid "Force GtkMediaFile"
-msgstr ""
+msgstr "Forçar GtkMediaFile"
 
 #: src/prefs.ts:88
 msgid "Force use of GtkMediaFile for video playback"
-msgstr ""
+msgstr "Forzar l'ús de GtkMediaFile per a reproducció de video"
 
 #: src/prefs.ts:89
 msgid "Enable Graphics Offload"
-msgstr ""
+msgstr "Habilita la descàrrega de gràfics"
 
 #: src/prefs.ts:90
 msgid "Enable graphics offload for improved performance"
-msgstr ""
+msgstr "Habilita la descàrrega de gràfics per millorar el rendiment"
 
 #: src/prefs.ts:91
 msgid "Startup Delay"
-msgstr ""
+msgstr "Retard d'inici"
 
 #: src/prefs.ts:92
 msgid ""
 "Add a startup delay (in milliseconds) to mitigate compatibility issues with "
 "other extensions"
 msgstr ""
+"Afegeix un retard d'inicialització (en milisegons) per a mitigar els "
+"problemes de compatibilitat amb altres extensions"
 
 #: src/prefs.ts:94
 msgid "Border Stroke"
-msgstr ""
+msgstr "Traç de la vora"
 
 #: src/prefs.ts:95
 msgid ""
 "Border width in pixels drawn inside the rounded-rect bounds (0 = disabled)"
 msgstr ""
+"Amplada de la vora en píxels, dibuixada dins dels límits del rectangle "
+"arrodonit (0 = desactivat)"
 
 #: src/prefs.ts:160
 msgid "Video Path"
-msgstr ""
+msgstr "Ruta del vídeo"
 
 #: src/prefs.ts:166 src/prefs.ts:191 src/prefs.ts:207 src/prefs.ts:228
 msgid "None"
-msgstr ""
+msgstr "Cap"
 
 #: src/prefs.ts:172 src/prefs.ts:213
 msgid "Open"
-msgstr ""
+msgstr "Obert"
 
 #: src/prefs.ts:182
 msgid "Open File"
-msgstr ""
+msgstr "Obrir fitxer"
 
 #: src/prefs.ts:201
 msgid "Change Wallpaper Directory Path"
-msgstr ""
+msgstr "Canvia la ruta del directori de fons de pantalla"
 
 #: src/prefs.ts:220
 msgid "Select Directory"
-msgstr ""
+msgstr "Selecciona directory"
 
 #: src/prefs.ts:238
 msgid "Fit Mode"
@@ -227,7 +244,7 @@ msgstr ""
 
 #: src/prefs.ts:239
 msgid "Control how wallpaper fits within the monitor"
-msgstr ""
+msgstr "Controla com s'adapta el fons de pantalla al monitor"
 
 #: src/prefs.ts:240
 msgid ""
@@ -241,30 +258,41 @@ msgid ""
 "needed, otherwise keep its original size.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Emplena</b>: Estira el fons de pantalla per emplenar el monitor.\n"
+"    <b>Conté</b>: Escala el fons de pantalla per ajustar-lo al monitor "
+"(mantén la relació d'aspecte).\n"
+"    <b>Cobreix</b>: Escala el fons de pantalla per cobrir el monitor (mantén "
+"la relació d'aspecte).\n"
+"    <b>Redueix</b>: Redueix l'escala del fons de pantalla per ajustar-lo al "
+"monitor si cal; en cas contrari, mantenir la mida original.\n"
+"    "
 
 #: src/prefs.ts:248
 msgid "Fill"
-msgstr ""
+msgstr "Omplir"
 
 #: src/prefs.ts:249
 msgid "Contain"
-msgstr ""
+msgstr "Contenir"
 
 #: src/prefs.ts:250
 msgid "Cover"
-msgstr ""
+msgstr "Cobrir"
 
 #: src/prefs.ts:251
 msgid "Scale-down"
-msgstr ""
+msgstr "Reducció d'escala"
 
 #: src/prefs.ts:274
 msgid "Pause on Maximize or Fullscreen"
-msgstr ""
+msgstr "Pausa en maximitzar o en pantalla completa"
 
 #: src/prefs.ts:275
 msgid "Pause playback when there is maximized or fullscreen window"
 msgstr ""
+"Pausa la reproducció quan hi hagi una finestra maximitzada o a pantalla "
+"completa"
 
 #: src/prefs.ts:276
 msgid ""
@@ -276,26 +304,35 @@ msgid ""
 "fullscreen windows on all monitors.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Mai</b>: Deshabilita aquesta característica..\n"
+"    <b>Qualsevol monitor</b>: Pausa la reproducció quan hi hagi una finestra "
+"maximitzada o en pantalla completa a qualsevol monitor.\n"
+"    <b>Tots els monitors</b>: Pausa la reproducció quan hi hagi una finestra "
+"maximitzada o en pantalla completa a tots els monitors.\n"
+"    "
 
 #: src/prefs.ts:282 src/prefs.ts:309
 msgid "Never"
-msgstr ""
+msgstr "Mai"
 
 #: src/prefs.ts:282
 msgid "Any Monitor"
-msgstr ""
+msgstr "Qualsevol monitor"
 
 #: src/prefs.ts:282
 msgid "All Monitors"
-msgstr ""
+msgstr "Tots els monitors"
 
 #: src/prefs.ts:301
 msgid "Pause on Battery"
-msgstr ""
+msgstr "Pausa a la bateria"
 
 #: src/prefs.ts:302
 msgid "Pause playback when the device is on battery or the battery is low"
 msgstr ""
+"Pausa la reproducció quan el dispositiu funcioni amb bateria o quan la "
+"bateria estigui baixa."
 
 #: src/prefs.ts:303
 msgid ""
@@ -306,22 +343,28 @@ msgid ""
 "    <b>Always</b>: Pause playback when the device is on battery.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Mai</b>: Deshabilita aquesta característica.\n"
+"    <b>Bateria baixa</b>: Pausa la reproducció quan el dispositiu tingui la "
+"bateria baixa (per sota del llindar).\n"
+"    <b>Sempre</b>: Pausa la reproducció quan el dispositiu tingui bateria.\n"
+"    "
 
 #: src/prefs.ts:309
 msgid "Low Battery"
-msgstr ""
+msgstr "Bateria baixa"
 
 #: src/prefs.ts:309
 msgid "Always"
-msgstr ""
+msgstr "Sempre"
 
 #: src/prefs.ts:331
 msgid "Change Wallpaper Mode"
-msgstr ""
+msgstr "Canviar el mode de fons de pantalla"
 
 #: src/prefs.ts:332
 msgid "Control how to change wallpapers automatically"
-msgstr ""
+msgstr "Controla com canviar els fons de pantalla automàticament"
 
 #: src/prefs.ts:333
 msgid ""
@@ -332,15 +375,23 @@ msgid ""
 "    <b>Random:</b> Randomly select wallpapers from the directory.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Seqüencial:</b> Manté la seqüència del directori (ordre descendent). "
+"\n"
+"    <b>Seqüencial invers:</b> Recupera els fons de pantalla en la seqüència "
+"oposada (ordre ascendent). \n"
+"    <b>Aleatori:</b> Selecciona fons de pantalla del directori de manera "
+"aleatòria.\n"
+"    "
 
 #: src/prefs.ts:339
 msgid "Sequential"
-msgstr ""
+msgstr "Seqüencial"
 
 #: src/prefs.ts:339
 msgid "Inverse Sequential"
-msgstr ""
+msgstr "Seqüencial invers"
 
 #: src/prefs.ts:339
 msgid "Random"
-msgstr ""
+msgstr "Aleatori"
