@@ -637,9 +637,14 @@ const PauseOnMprisPlayingModule = GObject.registerClass(
                         this.mediaPlayers[mprisName] = {playbackStatus, mpris, mprisPropertiesChangedId};
                     } else if (newOwner === '') {
                         this.logger.debug('Media Player destroyed:', mprisName);
-                        const {mpris, mprisPropertiesChangedId} = this.mediaPlayers[mprisName];
-                        mpris.proxy.disconnect(mprisPropertiesChangedId);
-                        delete this.mediaPlayers[mprisName];
+                        // A player can vanish between queryMprisNames() and
+                        // connecting to NameOwnerChanged, leaving no entry
+                        // to disconnect.
+                        const entry = this.mediaPlayers[mprisName];
+                        if (entry) {
+                            entry.mpris.proxy.disconnect(entry.mprisPropertiesChangedId);
+                            delete this.mediaPlayers[mprisName];
+                        }
                     }
                     this.logger.debug(this.stringifyMediaPlayers());
                     this.update();
@@ -666,8 +671,10 @@ const PauseOnMprisPlayingModule = GObject.registerClass(
                 const payload = properties.deep_unpack<Record<string, GLib.Variant>>();
                 if (!('PlaybackStatus' in payload))
                     return;
-                this.mediaPlayers[mprisName].playbackStatus =
-                    payload['PlaybackStatus'].deep_unpack() as string;
+                const entry = this.mediaPlayers[mprisName];
+                if (!entry)
+                    return;
+                entry.playbackStatus = payload['PlaybackStatus'].deep_unpack() as string;
                 this.logger.debug(this.stringifyMediaPlayers());
                 this.update();
             };
