@@ -7,133 +7,136 @@ msgstr ""
 "Project-Id-Version: gnome-ext-hanabi 1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-25 01:03+0900\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-23 17:51+0000\n"
+"Last-Translator: Abderrahman Djemai "
+"<abdodjemai@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Arabic <https://hosted.weblate.org/projects/gnome-ext-hanabi/"
+"gnome-ext-hanabi/ar/>\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: src/panelMenu.ts:73 src/panelMenu.ts:87
 msgid "Pause"
-msgstr ""
+msgstr "ايقاف"
 
 #: src/panelMenu.ts:73 src/panelMenu.ts:87
 msgid "Play"
-msgstr ""
+msgstr "تشغيل"
 
 #: src/panelMenu.ts:94 src/panelMenu.ts:102
 msgid "Unmute Audio"
-msgstr ""
+msgstr "الغاء كتم الصوت"
 
 #: src/panelMenu.ts:94 src/panelMenu.ts:102 src/prefs.ts:42
 msgid "Mute Audio"
-msgstr ""
+msgstr "كتم الصوت"
 
 #: src/panelMenu.ts:109
 msgid "Next Wallpaper"
-msgstr ""
+msgstr "الخلفية التالية"
 
 #: src/panelMenu.ts:126
 msgid "Preferences"
-msgstr ""
+msgstr "التفضيلات"
 
 #: src/prefs.ts:38
 msgid "General"
-msgstr ""
+msgstr "عام"
 
 #: src/prefs.ts:43
 msgid "Volume Level"
-msgstr ""
+msgstr "مستوى الصوت"
 
 #: src/prefs.ts:44
 msgid "Random Start Position"
-msgstr ""
+msgstr "نقطة انطلاق عشوائية"
 
 #: src/prefs.ts:45
 msgid "Start playback from a random position each time a video starts"
-msgstr ""
+msgstr "ابدا التشغيل من مكان عشوائي في كل مرة الفيديو يبدا"
 
 #: src/prefs.ts:46
 msgid "Show Panel Menu"
-msgstr ""
+msgstr "اظهار القائمة"
 
 #: src/prefs.ts:47
 msgid "Show on Lock Screen"
-msgstr ""
+msgstr "اظهار على شاشة القفل"
 
 #: src/prefs.ts:48
 msgid "Show the live wallpaper on the lock screen"
-msgstr ""
+msgstr "اظهر الخلفية المتحركة على شاشة القفل"
 
 #: src/prefs.ts:50
 msgid "Auto Pause"
-msgstr ""
+msgstr "يقاف تلقائي"
 
 #: src/prefs.ts:53
 msgid "Pause on Window Focus"
-msgstr ""
+msgstr "ايقاف عند التركيز على نافذة"
 
 #: src/prefs.ts:54
 msgid "Pause playback when any window is focused"
-msgstr ""
+msgstr "إيقاف التشغيل مؤقتًا عندما تكون اي نافذة قيد التركيز"
 
 #: src/prefs.ts:56
 msgid "Low Battery Threshold"
-msgstr ""
+msgstr "حد البطارية الضعيفة"
 
 #: src/prefs.ts:57
 msgid "Set the threshold percentage for low battery level"
-msgstr ""
+msgstr "تعيين النسبة المئوية لحد مستوى البطارية المنخفض"
 
 #: src/prefs.ts:58
 msgid "Pause on Media Player Playing"
-msgstr ""
+msgstr "ايقاف عند تشغيل صوت"
 
 #: src/prefs.ts:59
 msgid "Pause playback when an MPRIS media player is playing media"
-msgstr ""
+msgstr "إيقاف التشغيل مؤقتًا عندما يقوم مشغل وسائط MPRIS بتشغيل وسائط."
 
 #: src/prefs.ts:61
 msgid "Wallpaper Changer"
-msgstr ""
+msgstr "تغيير الخلفية"
 
 #: src/prefs.ts:63
 msgid "Change Wallpaper Automatically"
-msgstr ""
+msgstr "تغيير الخلفية تلقائيا"
 
 #: src/prefs.ts:66
 msgid "Change Wallpaper Interval (minutes)"
-msgstr ""
+msgstr "تغيير الفاصل بين الخلفيات (دقائق)"
 
 #: src/prefs.ts:69
 msgid "Overview"
-msgstr ""
+msgstr "معاينة"
 
 #: src/prefs.ts:71
 msgid "Corner Radius"
-msgstr ""
+msgstr "نصف قطر الزاوية"
 
 #: src/prefs.ts:72
 msgid ""
 "Rounded corner radius in pixels for workspace background in the overview"
-msgstr ""
+msgstr "نصف قطر الزاوية دائري في البكسلات لخلفية الـworkspace في المعاينة"
 
 #: src/prefs.ts:74
 msgid "Experimental"
-msgstr ""
+msgstr "تجريبي"
 
 #: src/prefs.ts:76
 msgid "Experimental VA Plugin"
-msgstr ""
+msgstr "اضافة VA تجريبية"
 
 #: src/prefs.ts:77
 msgid ""
 "Enable VA decoders which improve performance for Intel/AMD Wayland users"
-msgstr ""
+msgstr "تفعيل فك تشفير VA لأداء افضل مع  Intel/AMD   لمستخدمي Wayland"
 
 #: src/prefs.ts:78
 msgid "NVIDIA Stateless Decoders"
@@ -141,86 +144,88 @@ msgstr ""
 
 #: src/prefs.ts:79
 msgid "Use new stateless NVIDIA decoders"
-msgstr ""
+msgstr "استخدام وحدات فك التشفير الجديدة عديمة الحالة من NVIDIA"
 
 #: src/prefs.ts:81
 msgid "Developer"
-msgstr ""
+msgstr "مطور"
 
 #: src/prefs.ts:83
 msgid "Debug Mode"
-msgstr ""
+msgstr "طور تصحيح الاخطاء"
 
 #: src/prefs.ts:84
 msgid "Print debug messages to log"
-msgstr ""
+msgstr "اخرج رسالة debug  الى log"
 
 #: src/prefs.ts:85
 msgid "Prefer clappersink"
-msgstr ""
+msgstr "تفضيل clappersink"
 
 #: src/prefs.ts:86
 msgid "Prefer clappersink over gtk4paintablesink for video playback"
-msgstr ""
+msgstr "تفضيل clappersink على gtk4paintablesink لتشغيل الفيديو"
 
 #: src/prefs.ts:87
 msgid "Force GtkMediaFile"
-msgstr ""
+msgstr "فرض استعمال GtkMediaFile"
 
 #: src/prefs.ts:88
 msgid "Force use of GtkMediaFile for video playback"
-msgstr ""
+msgstr "فرض استعمال GtkMediaFile لتشغيل الفيديو"
 
 #: src/prefs.ts:89
 msgid "Enable Graphics Offload"
-msgstr ""
+msgstr "تفعيل تفريغ حمل الغرافيكس"
 
 #: src/prefs.ts:90
 msgid "Enable graphics offload for improved performance"
-msgstr ""
+msgstr "تفعيل تفريغ حمل الغرافيكس لأداء افضل"
 
 #: src/prefs.ts:91
 msgid "Startup Delay"
-msgstr ""
+msgstr "تأخير بدء التشغيل"
 
 #: src/prefs.ts:92
 msgid ""
 "Add a startup delay (in milliseconds) to mitigate compatibility issues with "
 "other extensions"
 msgstr ""
+"اضف تأخير بدء التشغيل(بالميلي ثانية) للحد من مشاكل التوافق مع الاضافات الاخرى"
 
 #: src/prefs.ts:94
 msgid "Border Stroke"
-msgstr ""
+msgstr "حواف الخلفية"
 
 #: src/prefs.ts:95
 msgid ""
 "Border width in pixels drawn inside the rounded-rect bounds (0 = disabled)"
 msgstr ""
+"حدود العرض بالبكسلات المرسومة داخل المستطيل ذي الزوايا المستديرة (0 = معطلة)"
 
 #: src/prefs.ts:160
 msgid "Video Path"
-msgstr ""
+msgstr "مسار الفيديو"
 
 #: src/prefs.ts:166 src/prefs.ts:191 src/prefs.ts:207 src/prefs.ts:228
 msgid "None"
-msgstr ""
+msgstr "فارغ"
 
 #: src/prefs.ts:172 src/prefs.ts:213
 msgid "Open"
-msgstr ""
+msgstr "فتح"
 
 #: src/prefs.ts:182
 msgid "Open File"
-msgstr ""
+msgstr "فتح ملف"
 
 #: src/prefs.ts:201
 msgid "Change Wallpaper Directory Path"
-msgstr ""
+msgstr "تغيير مسار المجلد"
 
 #: src/prefs.ts:220
 msgid "Select Directory"
-msgstr ""
+msgstr "اختر المجلد"
 
 #: src/prefs.ts:238
 msgid "Fit Mode"
@@ -228,7 +233,7 @@ msgstr ""
 
 #: src/prefs.ts:239
 msgid "Control how wallpaper fits within the monitor"
-msgstr ""
+msgstr "تحكم في مناسبة الخلفية مع الشاشة"
 
 #: src/prefs.ts:240
 msgid ""
@@ -242,30 +247,39 @@ msgid ""
 "needed, otherwise keep its original size.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Fill</b>: تمديد الخلفية لتملأ الشاشة.\n"
+"    <b>Contain</b>: تكبير الخلفية لتلائم الشاشة (الابقاء على نسبة العرض و "
+"الارتفاع)\n"
+"    <b>Cover</b>: .تكبير الخلفية لتغطي الشاشة (الابقاء على نسبة العرض و "
+"الارتفاع)\n"
+"    <b>Scale-down</b>:  تصغير الخلفية لتلائم الشاشة اذا لزم , اول الابقاء على "
+"الاصلية\n"
+"    "
 
 #: src/prefs.ts:248
 msgid "Fill"
-msgstr ""
+msgstr "ملء"
 
 #: src/prefs.ts:249
 msgid "Contain"
-msgstr ""
+msgstr "تحتوي"
 
 #: src/prefs.ts:250
 msgid "Cover"
-msgstr ""
+msgstr "الغلاف"
 
 #: src/prefs.ts:251
 msgid "Scale-down"
-msgstr ""
+msgstr "تقليص"
 
 #: src/prefs.ts:274
 msgid "Pause on Maximize or Fullscreen"
-msgstr ""
+msgstr "ايقاف عند شاشة كاملة او ملء الشاشة"
 
 #: src/prefs.ts:275
 msgid "Pause playback when there is maximized or fullscreen window"
-msgstr ""
+msgstr "ايقاف التشغيل مؤقتا اذا كان هناك نافذة تملء الشاشة"
 
 #: src/prefs.ts:276
 msgid ""
@@ -277,26 +291,33 @@ msgid ""
 "fullscreen windows on all monitors.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Never</b>: تعطيل هذه الخاصية.\n"
+"    <b>Any Monitor</b>:   ايقاف التشغيل اذا وُجدت نافذة مكبرة او في وضع ملء "
+"الشاشة .في اي الشاشة\n"
+"    <b>All Monitors</b>:ايقاف التشغيل اذا وُجدت نافذة مكبرة اوفي وضع ملء "
+"الشاشة في كل الشاشات\n"
+"    "
 
 #: src/prefs.ts:282 src/prefs.ts:309
 msgid "Never"
-msgstr ""
+msgstr "ابداً"
 
 #: src/prefs.ts:282
 msgid "Any Monitor"
-msgstr ""
+msgstr "أي شاشة"
 
 #: src/prefs.ts:282
 msgid "All Monitors"
-msgstr ""
+msgstr "كل الشاشات"
 
 #: src/prefs.ts:301
 msgid "Pause on Battery"
-msgstr ""
+msgstr "ايقاف للبطارية"
 
 #: src/prefs.ts:302
 msgid "Pause playback when the device is on battery or the battery is low"
-msgstr ""
+msgstr "ايقاف التشغيل مؤقتا عندما تكون البطارية ضعيفة او الجهاز يستعملها"
 
 #: src/prefs.ts:303
 msgid ""
@@ -307,22 +328,28 @@ msgid ""
 "    <b>Always</b>: Pause playback when the device is on battery.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Never</b>: تعطيل هذه الخاصية.\n"
+"    <b>Low Battery</b>: (اقل من الحد الادنى)ايقاف التشغيل اذا كانت بطارية "
+"الجهاز منخفضة \n"
+"    <b>Always</b>: ايقاف التشغيل اذا كان الجهاز على البطارية\n"
+"    "
 
 #: src/prefs.ts:309
 msgid "Low Battery"
-msgstr ""
+msgstr "بطارية ضعيفة"
 
 #: src/prefs.ts:309
 msgid "Always"
-msgstr ""
+msgstr "دائما"
 
 #: src/prefs.ts:331
 msgid "Change Wallpaper Mode"
-msgstr ""
+msgstr "تغيير نوع الخلفية"
 
 #: src/prefs.ts:332
 msgid "Control how to change wallpapers automatically"
-msgstr ""
+msgstr "تحكم في كيفية تغيير الخلفية تلقائيا"
 
 #: src/prefs.ts:333
 msgid ""
@@ -333,15 +360,20 @@ msgid ""
 "    <b>Random:</b> Randomly select wallpapers from the directory.\n"
 "    "
 msgstr ""
+"\n"
+"    <b>Sequential:</b> الحفاض على المسار (ترتيب تنازلي). .\n"
+"    <b>Inverse Sequential:</b> استرجاع الخلفيات بترتيب معاكس (ترتيب تصاعدي)\n"
+"    <b>Random:</b> اختر عشوائيا خلفية من المسار\n"
+"    "
 
 #: src/prefs.ts:339
 msgid "Sequential"
-msgstr ""
+msgstr "متتابع"
 
 #: src/prefs.ts:339
 msgid "Inverse Sequential"
-msgstr ""
+msgstr "تسلسل عكسي"
 
 #: src/prefs.ts:339
 msgid "Random"
-msgstr ""
+msgstr "عشوائي"
