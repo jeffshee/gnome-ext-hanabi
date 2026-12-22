@@ -337,6 +337,8 @@ const HanabiRenderer = GObject.registerClass(
         }
 
         private buildUI(): void {
+            this.pickRandomStartWallpaper();
+
             this.monitors.forEach((gdkMonitor, index) => {
                 let widget: Gtk.Widget | null = this.getWidgetFromSharedPaintable();
 
@@ -606,13 +608,12 @@ const HanabiRenderer = GObject.registerClass(
                 this.media.pause();
         }
 
-        setAutoWallpaper(): void {
-            let currentIndex = 0;
-            let videoPaths: string[] = [];
+        private listWallpaperVideos(): string[] {
+            const videoPaths: string[] = [];
             const dir = Gio.File.new_for_path(changeWallpaperDirectoryPath);
 
             if (dir.query_file_type(Gio.FileQueryInfoFlags.NONE, null) !== Gio.FileType.DIRECTORY)
-                return;
+                return videoPaths;
 
             const enumerator = dir.enumerate_children(
                 'standard::*',
@@ -629,19 +630,41 @@ const HanabiRenderer = GObject.registerClass(
                         videoPaths.push(path);
                 }
             }
+            return videoPaths.sort();
+        }
+
+        // In random mode, do not reuse the persisted video-path on startup.
+        private pickRandomStartWallpaper(): void {
+            if (!changeWallpaper || changeWallpaperMode !== 2)
+                return;
+
+            const videoPaths = this.listWallpaperVideos();
             if (videoPaths.length === 0)
                 return;
-            videoPaths = videoPaths.sort();
+
+            videoPath = videoPaths[Math.floor(Math.random() * videoPaths.length)];
+            extSettings?.set_string('video-path', videoPath);
+        }
+
+        setAutoWallpaper(): void {
+            let currentIndex = 0;
+            const videoPaths = this.listWallpaperVideos();
+            if (videoPaths.length === 0)
+                return;
 
             const getRandomIndex = (actualIndex: number, videosLength: number): number => {
                 if (videosLength <= 1)
-                    return actualIndex;
+                    return 0;
                 let newIndex: number;
                 do
                     newIndex = Math.floor(Math.random() * videosLength);
                 while (newIndex === actualIndex);
                 return newIndex;
             };
+
+            // In random mode, do not start the rotation at the first file.
+            if (changeWallpaperMode === 2)
+                currentIndex = getRandomIndex(videoPaths.indexOf(videoPath), videoPaths.length);
 
             const operation = (): boolean => {
                 console.debug(`setAutoWallpaper operation, interval: ${changeWallpaperInterval} min`);
