@@ -54,6 +54,8 @@ export default class HanabiExtension extends Extension {
     private currentProcess: WaylandSubprocess | null = null;
     private launchRendererTimeoutId = 0;
     private reloadTime = RENDERER_RELOAD_DELAY_MS;
+    // Last seen monitor layout, to ignore 'monitors-changed' signals that change nothing.
+    private lastMonitorLayout = '';
     private rendererSuspended = false;
 
     // Signal connections and the monitors-changed timeout, cleaned up in disable().
@@ -121,6 +123,7 @@ export default class HanabiExtension extends Extension {
 
     private innerEnable(): void {
         logger.debug('Activating overrides and starting renderer');
+        this.lastMonitorLayout = this.getMonitorLayout();
         this.shellOverride!.enable();
         this.windowManager!.enable();
         this.autoPause!.enable();
@@ -135,6 +138,15 @@ export default class HanabiExtension extends Extension {
                     MONITORS_CHANGED_DEBOUNCE_MS,
                     () => {
                         this.monitorsChangedTimeoutId = 0;
+                        // 'monitors-changed' is also emitted without a real change
+                        // (e.g. by our own Blur my Shell workaround in gnomeShellOverride).
+                        // Only restart the renderer when the monitor layout really changed.
+                        const layout = this.getMonitorLayout();
+                        if (layout === this.lastMonitorLayout) {
+                            logger.debug('Monitor layout unchanged; keeping renderer');
+                            return GLib.SOURCE_REMOVE;
+                        }
+                        this.lastMonitorLayout = layout;
                         this.killCurrentProcess();
                         return GLib.SOURCE_REMOVE;
                     }
@@ -269,6 +281,12 @@ export default class HanabiExtension extends Extension {
         }
 
         this.isEnabled = false;
+    }
+
+    private getMonitorLayout(): string {
+        return Main.layoutManager.monitors
+            .map(m => `${m.x},${m.y},${m.width}x${m.height}@${m.geometryScale}`)
+            .join(';');
     }
 
     private killCurrentProcess(): void {
