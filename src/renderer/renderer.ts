@@ -494,7 +494,7 @@ const HanabiRenderer = GObject.registerClass(
 
             this.markRandomStartPending();
             this.setPlay();
-            this.setAutoWallpaper();
+            this.setAutoWallpaper(true);
 
             return widget;
         }
@@ -524,7 +524,7 @@ const HanabiRenderer = GObject.registerClass(
 
             this.markRandomStartPending();
             this.setPlay();
-            this.setAutoWallpaper();
+            this.setAutoWallpaper(true);
 
             return widget;
         }
@@ -587,7 +587,13 @@ const HanabiRenderer = GObject.registerClass(
             if (this.play) {
                 this.play.set_uri(file.get_uri());
             } else if (this.media) {
-                this.media.stream_unprepared();
+                // stream_unprepared() only works on a prepared stream. If the file
+                // is swapped before that, pause explicitly: otherwise the stream
+                // still reports `playing` and the play() below is ignored.
+                if (this.media.is_prepared())
+                    this.media.stream_unprepared();
+                else
+                    this.media.pause();
                 this.media.file = file;
             }
             this.markRandomStartPending();
@@ -646,7 +652,7 @@ const HanabiRenderer = GObject.registerClass(
             extSettings?.set_string('video-path', videoPath);
         }
 
-        setAutoWallpaper(): void {
+        setAutoWallpaper(isStartup = false): void {
             let currentIndex = 0;
             const videoPaths = this.listWallpaperVideos();
             if (videoPaths.length === 0)
@@ -686,7 +692,10 @@ const HanabiRenderer = GObject.registerClass(
                 changeWallpaperTimerId = null;
             }
             if (changeWallpaper) {
-                operation();
+                // On startup in random mode the wallpaper was just picked by
+                // pickRandomStartWallpaper(), so leave the first switch to the timer.
+                if (!(isStartup && changeWallpaperMode === 2))
+                    operation();
                 changeWallpaperTimerId = GLib.timeout_add_seconds(
                     GLib.PRIORITY_DEFAULT,
                     changeWallpaperInterval * 60,
