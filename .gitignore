@@ -33,3 +33,6 @@ scratch
 
 # TypeScript build output
 src/_build
+
+# Node test bundle output
+tests/.build

@@ -50,6 +50,11 @@ jobs:
         if: '!cancelled()'
         run: npm run lint
 
+      # Source-level tests only; GNOME Shell cannot run on ubuntu-latest.
+      - name: Unit tests
+        if: '!cancelled()'
+        run: npm test
+
   build:
     runs-on: ubuntu-latest
     steps:

@@ -30,7 +30,7 @@ const sharedRules = {
 };
 
 export default defineConfig([
-    {ignores: ['src/_build/**']},
+    {ignores: ['src/_build/**', 'tests/.build/**']},
     gnome.configs.recommended,
     gnome.configs.jsdoc,
     {
@@ -61,6 +61,22 @@ export default defineConfig([
         languageOptions: {
             globals: {
                 global: 'readonly',
+            },
+        },
+    },
+    // Node-based test harness and tests.
+    {
+        files: ['tests/**/*.mjs', 'tests/**/*.js'],
+        rules: {
+            'jsdoc/require-jsdoc': 'off',
+            'no-console': 'off',
+        },
+        languageOptions: {
+            globals: {
+                console: 'readonly',
+                process: 'readonly',
+                URL: 'readonly',
+                globalThis: 'readonly',
             },
         },
     },

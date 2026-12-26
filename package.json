@@ -10,7 +10,8 @@
   "scripts": {
     "lint": "tools/run-eslint.sh",
     "build": "node build.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run.mjs"
   },
   "devDependencies": {
     "@girs/adw-1": "^1.10.0-4.0.4",

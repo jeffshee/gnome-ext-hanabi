@@ -7,6 +7,7 @@ excludes:
   - src/_build/.*
   - scratch/.*
   - tools/.*
+  - tests/.*
   - README.*
   - LICENSE.*
   - .*\.(md|rst|txt|xml|pot|po|json|yml|yaml|png|jpg|jpeg|gif|svg|ico|webp)
