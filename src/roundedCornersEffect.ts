@@ -21,7 +21,13 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
+import {PACKAGE_VERSION} from 'resource:///org/gnome/shell/misc/config.js';
+
 import {Logger} from './logger.js';
+import {
+    EffectImplementation,
+    selectEffectImplementation,
+} from './shellVersion.js';
 
 const logger = new Logger('roundedCorners');
 // Uniform setters fire on every redraw/animation frame; wait for this quiet
@@ -144,146 +150,327 @@ function getFboOffset(actor: Clutter.Actor): [number, number] {
     return [Math.trunc(x1 - box.x1), Math.trunc(y1 - box.y1)];
 }
 
-export const RoundedCornersEffect = GObject.registerClass(
-    class RoundedCornersEffect extends Shell.GLSLEffect {
-        // Pending debounced log timers, keyed by label.
-        private logTimeouts = new Map<string, number>();
+// GNOME 51 removed Shell.GLSLEffect, so the effect there is a
+// Clutter.ShaderEffect. The old vfunc_build_pipeline()/add_glsl_snippet() pair
+// is replaced by vfunc_get_static_snippet(), which Clutter calls at most once
+// per subclass and caches, then attaches to each instance's pipeline before
+// painting.
+function getStaticSnippet(): Cogl.Snippet {
+    // Hook semantics are unchanged: COGL_SNIPPET_HOOK_FRAGMENT with a 'post'
+    // string is the same insertion point as the previous
+    // add_glsl_snippet(..., is_replace = false) call, so the generated
+    // fragment shader still computes cogl_color_out first and this code then
+    // clips/outlines it. The cogl_* builtins (cogl_tex_coord0_in,
+    // cogl_color_out) are required rather than gl_* names, since a snippet is
+    // not a standalone GLSL shader.
+    //
+    // Cogl.Snippet is constructed with the introspected CoglSnippet constructor
+    // (Cogl.Snippet.new) rather than `new Cogl.Snippet(...)`: the latter takes a
+    // GObject property bag and CoglSnippet exposes no construct properties.
+    return Cogl.Snippet.new(
+        Cogl.SnippetHook.FRAGMENT,
+        fragmentShaderDeclarations,
+        fragmentShaderCode
+    );
+}
 
-        // Uniform values in actor-local logical pixels, as set by callers.
-        private bounds = [0, 0, 0, 0];
-        private clipRadius = 0;
-        private borderStroke = 0;
-        private uniformsDirty = true;
+// GNOME Shell 50 implementation. The class body is the original GLSLEffect
+// implementation, kept inside this factory so it is only evaluated when
+// selected: on GNOME 51 `Shell.GLSLEffect` is undefined.
+function registerGlsEffect() {
+    return GObject.registerClass(
+        class RoundedCornersEffect extends Shell.GLSLEffect {
+            // Pending debounced log timers, keyed by label.
+            private logTimeouts = new Map<string, number>();
 
-        // Actor-to-texture mapping the uniforms were last uploaded for.
-        private textureWidth = 0;
-        private textureHeight = 0;
-        private textureScale = 0;
-        private textureOffsetX = 0;
-        private textureOffsetY = 0;
+            // Uniform values in actor-local logical pixels, as set by callers.
+            private bounds = [0, 0, 0, 0];
+            private clipRadius = 0;
+            private borderStroke = 0;
+            private uniformsDirty = true;
 
-        // Logs `label: ...args` only once the value stops changing for LOG_DEBOUNCE_MS.
-        private debugDebounced(label: string, ...args: unknown[]): void {
-            const pending = this.logTimeouts.get(label);
-            if (pending)
-                GLib.source_remove(pending);
-            this.logTimeouts.set(
-                label,
-                GLib.timeout_add(GLib.PRIORITY_DEFAULT, LOG_DEBOUNCE_MS, () => {
-                    this.logTimeouts.delete(label);
-                    logger.debug(`${label}:`, ...args);
-                    return GLib.SOURCE_REMOVE;
-                })
-            );
+            // Actor-to-texture mapping the uniforms were last uploaded for.
+            private textureWidth = 0;
+            private textureHeight = 0;
+            private textureScale = 0;
+            private textureOffsetX = 0;
+            private textureOffsetY = 0;
+
+            // Logs `label: ...args` only once the value stops changing for LOG_DEBOUNCE_MS.
+            private debugDebounced(label: string, ...args: unknown[]): void {
+                const pending = this.logTimeouts.get(label);
+                if (pending)
+                    GLib.source_remove(pending);
+                this.logTimeouts.set(
+                    label,
+                    GLib.timeout_add(GLib.PRIORITY_DEFAULT, LOG_DEBOUNCE_MS, () => {
+                        this.logTimeouts.delete(label);
+                        logger.debug(`${label}:`, ...args);
+                        return GLib.SOURCE_REMOVE;
+                    })
+                );
+            }
+
+            vfunc_build_pipeline(): void {
+                this.add_glsl_snippet(
+                    Cogl.SnippetHook.FRAGMENT,
+                    fragmentShaderDeclarations,
+                    fragmentShaderCode,
+                    false
+                );
+            }
+
+            // The shader compares texture coordinates (converted to texture pixels
+            // via pixel_step) against bounds/clip_radius/border_stroke, so those
+            // uniforms must be expressed in pixels of the offscreen texture this
+            // effect renders into. mutter sizes that texture from the actor's paint
+            // box, not its allocation, and the relation between the two varies
+            // across mutter versions (e.g. Clutter.Clone paint volumes changed in
+            // 50.2, commit d26ac38b) and monitor scales (the texture uses the
+            // ceiled resource scale). Instead of predicting the size, read the
+            // actual texture at paint time and mirror mutter's actor-to-texture
+            // mapping: texture_px = (logical_px - fbo_offset) * resource_scale.
+            vfunc_paint_target(node: Clutter.PaintNode, paintContext: Clutter.PaintContext): void {
+                this.updateUniforms();
+                super.vfunc_paint_target(node, paintContext);
+            }
+
+            private updateUniforms(): void {
+                const texture = this.get_texture();
+                const actor = this.get_actor();
+                if (!texture || !actor)
+                    return;
+
+                const width = texture.get_width();
+                const height = texture.get_height();
+                // The same ceiled scale mutter uses to size and paint the texture.
+                const scale = actor.get_resource_scale();
+                const [offsetX, offsetY] = getFboOffset(actor);
+
+                if (!this.uniformsDirty &&
+                    width === this.textureWidth &&
+                    height === this.textureHeight &&
+                    scale === this.textureScale &&
+                    offsetX === this.textureOffsetX &&
+                    offsetY === this.textureOffsetY)
+                    return;
+
+                this.uniformsDirty = false;
+                this.textureWidth = width;
+                this.textureHeight = height;
+                this.textureScale = scale;
+                this.textureOffsetX = offsetX;
+                this.textureOffsetY = offsetY;
+                this.debugDebounced('textureMapping', width, height, scale, offsetX, offsetY);
+
+                this.set_uniform_float(
+                    this.get_uniform_location('pixel_step'),
+                    2,
+                    [1.0 / width, 1.0 / height]
+                );
+                const [x1, y1, x2, y2] = this.bounds;
+                this.set_uniform_float(
+                    this.get_uniform_location('bounds'),
+                    4,
+                    [
+                        (x1 - offsetX) * scale,
+                        (y1 - offsetY) * scale,
+                        (x2 - offsetX) * scale,
+                        (y2 - offsetY) * scale,
+                    ]
+                );
+                this.set_uniform_float(
+                    this.get_uniform_location('clip_radius'),
+                    1,
+                    [this.clipRadius * scale]
+                );
+                this.set_uniform_float(
+                    this.get_uniform_location('border_stroke'),
+                    1,
+                    [this.borderStroke * scale]
+                );
+            }
+
+            setBounds(bounds: number[]): void {
+                this.debugDebounced('bounds', ...bounds);
+                this.bounds = bounds;
+                this.uniformsDirty = true;
+            }
+
+            setClipRadius(clipRadius: number): void {
+                this.debugDebounced('clipRadius', clipRadius);
+                this.clipRadius = clipRadius;
+                this.uniformsDirty = true;
+            }
+
+            setBorderStroke(stroke: number): void {
+                this.debugDebounced('borderStroke', stroke);
+                this.borderStroke = stroke;
+                this.uniformsDirty = true;
+            }
+
+            setBorderColor(color: number[]): void {
+                this.debugDebounced('borderColor', ...color);
+                this.set_uniform_float(
+                    this.get_uniform_location('border_color'),
+                    4,
+                    color
+                );
+            }
         }
+    );
+}
 
-        vfunc_build_pipeline(): void {
-            this.add_glsl_snippet(
-                Cogl.SnippetHook.FRAGMENT,
-                fragmentShaderDeclarations,
-                fragmentShaderCode,
-                false
-            );
-        }
+// GNOME Shell 51 implementation, kept inside its own factory so the class
+// heritage is only evaluated when selected. On GNOME 50, registering a
+// vfunc_get_static_snippet subclass would fail.
+function registerShaderEffect() {
+    return GObject.registerClass(
+        class RoundedCornersEffect extends Clutter.ShaderEffect {
+            // Pending debounced log timers, keyed by label.
+            private logTimeouts = new Map<string, number>();
 
-        // The shader compares texture coordinates (converted to texture pixels
-        // via pixel_step) against bounds/clip_radius/border_stroke, so those
-        // uniforms must be expressed in pixels of the offscreen texture this
-        // effect renders into. mutter sizes that texture from the actor's paint
-        // box, not its allocation, and the relation between the two varies
-        // across mutter versions (e.g. Clutter.Clone paint volumes changed in
-        // 50.2, commit d26ac38b) and monitor scales (the texture uses the
-        // ceiled resource scale). Instead of predicting the size, read the
-        // actual texture at paint time and mirror mutter's actor-to-texture
-        // mapping: texture_px = (logical_px - fbo_offset) * resource_scale.
-        vfunc_paint_target(node: Clutter.PaintNode, paintContext: Clutter.PaintContext): void {
-            this.updateUniforms();
-            super.vfunc_paint_target(node, paintContext);
-        }
+            // Uniform values in actor-local logical pixels, as set by callers.
+            private bounds = [0, 0, 0, 0];
+            private clipRadius = 0;
+            private borderStroke = 0;
+            private uniformsDirty = true;
 
-        private updateUniforms(): void {
-            const texture = this.get_texture();
-            const actor = this.get_actor();
-            if (!texture || !actor)
-                return;
+            // Actor-to-texture mapping the uniforms were last uploaded for.
+            private textureWidth = 0;
+            private textureHeight = 0;
+            private textureScale = 0;
+            private textureOffsetX = 0;
+            private textureOffsetY = 0;
 
-            const width = texture.get_width();
-            const height = texture.get_height();
-            // The same ceiled scale mutter uses to size and paint the texture.
-            const scale = actor.get_resource_scale();
-            const [offsetX, offsetY] = getFboOffset(actor);
+            // Logs `label: ...args` only once the value stops changing for LOG_DEBOUNCE_MS.
+            private debugDebounced(label: string, ...args: unknown[]): void {
+                const pending = this.logTimeouts.get(label);
+                if (pending)
+                    GLib.source_remove(pending);
+                this.logTimeouts.set(
+                    label,
+                    GLib.timeout_add(GLib.PRIORITY_DEFAULT, LOG_DEBOUNCE_MS, () => {
+                        this.logTimeouts.delete(label);
+                        logger.debug(`${label}:`, ...args);
+                        return GLib.SOURCE_REMOVE;
+                    })
+                );
+            }
 
-            if (!this.uniformsDirty &&
-                width === this.textureWidth &&
-                height === this.textureHeight &&
-                scale === this.textureScale &&
-                offsetX === this.textureOffsetX &&
-                offsetY === this.textureOffsetY)
-                return;
+            vfunc_get_static_snippet(): Cogl.Snippet {
+                return getStaticSnippet();
+            }
 
-            this.uniformsDirty = false;
-            this.textureWidth = width;
-            this.textureHeight = height;
-            this.textureScale = scale;
-            this.textureOffsetX = offsetX;
-            this.textureOffsetY = offsetY;
-            this.debugDebounced('textureMapping', width, height, scale, offsetX, offsetY);
+            // Clutter 51 provides clutter_shader_effect_set_uniform_float()
+            // (confirmed in the installed Clutter-51 GIR and at runtime under
+            // gjs), but the @girs/clutter-18 typings this repo resolves
+            // gi://Clutter to predate it, and that older Clutter.ShaderEffect
+            // exposed no uniform setters at all. The cast keeps the call
+            // type-checked against the real runtime signature without an
+            // ambient augmentation. Drop it when the repo moves to the
+            // @girs 51 typings.
+            private setUniform(name: string, nComponents: number, value: number[]): void {
+                (
+                    this as unknown as {
+                        set_uniform_float(
+                            name: string,
+                            nComponents: number,
+                            value: number[]
+                        ): void;
+                    }
+                ).set_uniform_float(name, nComponents, value);
+            }
 
-            this.set_uniform_float(
-                this.get_uniform_location('pixel_step'),
-                2,
-                [1.0 / width, 1.0 / height]
-            );
-            const [x1, y1, x2, y2] = this.bounds;
-            this.set_uniform_float(
-                this.get_uniform_location('bounds'),
-                4,
-                [
+            // Same actor-to-texture mapping as the GNOME 50 implementation; only
+            // the uniform upload API differs (name-based on Clutter 51).
+            vfunc_paint_target(node: Clutter.PaintNode, paintContext: Clutter.PaintContext): void {
+                this.updateUniforms();
+                super.vfunc_paint_target(node, paintContext);
+            }
+
+            private updateUniforms(): void {
+                const texture = this.get_texture();
+                const actor = this.get_actor();
+                if (!texture || !actor)
+                    return;
+
+                const width = texture.get_width();
+                const height = texture.get_height();
+                // The same ceiled scale mutter uses to size and paint the texture.
+                const scale = actor.get_resource_scale();
+                const [offsetX, offsetY] = getFboOffset(actor);
+
+                if (!this.uniformsDirty &&
+                    width === this.textureWidth &&
+                    height === this.textureHeight &&
+                    scale === this.textureScale &&
+                    offsetX === this.textureOffsetX &&
+                    offsetY === this.textureOffsetY)
+                    return;
+
+                this.uniformsDirty = false;
+                this.textureWidth = width;
+                this.textureHeight = height;
+                this.textureScale = scale;
+                this.textureOffsetX = offsetX;
+                this.textureOffsetY = offsetY;
+                this.debugDebounced('textureMapping', width, height, scale, offsetX, offsetY);
+
+                // Clutter.ShaderEffect has no get_uniform_location(); uniforms
+                // are addressed by name and Cogl resolves the location when the
+                // pipeline is painted.
+                this.setUniform('pixel_step', 2, [1.0 / width, 1.0 / height]);
+                const [x1, y1, x2, y2] = this.bounds;
+                this.setUniform('bounds', 4, [
                     (x1 - offsetX) * scale,
                     (y1 - offsetY) * scale,
                     (x2 - offsetX) * scale,
                     (y2 - offsetY) * scale,
-                ]
-            );
-            this.set_uniform_float(
-                this.get_uniform_location('clip_radius'),
-                1,
-                [this.clipRadius * scale]
-            );
-            this.set_uniform_float(
-                this.get_uniform_location('border_stroke'),
-                1,
-                [this.borderStroke * scale]
-            );
-        }
+                ]);
+                this.setUniform('clip_radius', 1, [this.clipRadius * scale]);
+                this.setUniform('border_stroke', 1, [this.borderStroke * scale]);
+            }
 
-        setBounds(bounds: number[]): void {
-            this.debugDebounced('bounds', ...bounds);
-            this.bounds = bounds;
-            this.uniformsDirty = true;
-        }
+            setBounds(bounds: number[]): void {
+                this.debugDebounced('bounds', ...bounds);
+                this.bounds = bounds;
+                this.uniformsDirty = true;
+            }
 
-        setClipRadius(clipRadius: number): void {
-            this.debugDebounced('clipRadius', clipRadius);
-            this.clipRadius = clipRadius;
-            this.uniformsDirty = true;
-        }
+            setClipRadius(clipRadius: number): void {
+                this.debugDebounced('clipRadius', clipRadius);
+                this.clipRadius = clipRadius;
+                this.uniformsDirty = true;
+            }
 
-        setBorderStroke(stroke: number): void {
-            this.debugDebounced('borderStroke', stroke);
-            this.borderStroke = stroke;
-            this.uniformsDirty = true;
-        }
+            setBorderStroke(stroke: number): void {
+                this.debugDebounced('borderStroke', stroke);
+                this.borderStroke = stroke;
+                this.uniformsDirty = true;
+            }
 
-        setBorderColor(color: number[]): void {
-            this.debugDebounced('borderColor', ...color);
-            this.set_uniform_float(
-                this.get_uniform_location('border_color'),
-                4,
-                color
-            );
+            setBorderColor(color: number[]): void {
+                this.debugDebounced('borderColor', ...color);
+                this.setUniform('border_color', 4, color);
+            }
         }
-    }
+    );
+}
+
+export function createRoundedCornersEffectClass(
+    implementation: EffectImplementation
+) {
+    return implementation === 'shader' ? registerShaderEffect() : registerGlsEffect();
+}
+
+export const selectedEffectImplementation =
+    selectEffectImplementation(PACKAGE_VERSION);
+
+logger.debug(`Shell ${PACKAGE_VERSION}; using ${selectedEffectImplementation} effect`);
+
+export const RoundedCornersEffect = createRoundedCornersEffectClass(
+    selectedEffectImplementation
 );
 
 export type RoundedCornersEffect = InstanceType<typeof RoundedCornersEffect>;
