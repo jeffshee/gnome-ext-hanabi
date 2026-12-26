@@ -31,23 +31,23 @@ Please click on the image to view _(redirect to YouTube)_
 
 > [!IMPORTANT]
 > The TypeScript rewrite has landed on the main branch~ ✨
-> Better type safety and maintainability, targeting **GNOME 50+, Wayland only**.
+> Better type safety and maintainability, targeting **GNOME 50-51, Wayland only**.
 >
 > The `javascript` branch is in **maintenance mode** for GNOME 45–50 — bugs still
 > get fixed there, but no new fireworks. (・ω・)ノ
 
 ## GNOME Shell Support
 
-| Version |  42–44   |    45–50     |  50+   |
-| :-----: | :------: | :----------: | :----: |
-| Status  |    ⚠️    |      ✅      |   ✅   |
-| Branch  | `legacy` | `javascript` | `main` |
+| Version |  42–44   |    45–50     |  50-51  |
+| :-----: | :------: | :----------: | :-----: |
+| Status  |    ⚠️    |      ✅      |   ✅    |
+| Branch  | `legacy` | `javascript` | `main`  |
 
 ## Installation
 
 1. Clone the branch for your GNOME Shell version
 
-- **GNOME 50 and later** (TypeScript, Wayland only) 🔥
+- **GNOME 50 and 51** (TypeScript, Wayland only) 🔥
 
     ```bash
     git clone https://github.com/jeffshee/gnome-ext-hanabi.git
