@@ -44,7 +44,8 @@ freezes the whole session.
 
 `main` supports the versions in `shell-version` in `src/metadata.json.in`: the
 current GNOME release and the one before, Wayland only. Every change works on
-all of them.
+all of them. `main` is the only branch that changes; `javascript` and `legacy`
+hold older GNOME versions and are frozen.
 
 - Detect the API, not the version number: `Boolean(Shell.GLSLEffect)`.
 - Put shared logic in a base class and each version's API in a small subclass;
@@ -56,25 +57,18 @@ all of them.
 - The type definitions describe the older supported version. For an API that
   exists only in the newer one, declare a small local interface.
 
-## Scope
-
-- Hanabi is installed from source and is not published on
-  extensions.gnome.org.
-- Wallpaper Engine and other non-video wallpapers belong to the Hotaru
-  renderer (github.com/jeffshee/hotaru).
-- Translations come from Weblate; leave `src/po/*.po` to it.
-
 ## Commits and pull requests
 
 - Subject: `feat|fix|change|update|docs|test|revert: lowercase summary`.
 - New source files get the license header (`docs/dev.md`, License Headers).
+- Translations come from Weblate; leave `src/po/*.po` to it.
 - Work on a branch and open a PR that follows
   `.github/pull_request_template.md`. The maintainer merges, tags and
   releases.
 - When finishing someone else's PR, add commits on top of theirs so their
   authorship stays in the history.
-- Keep comments on issues and PRs to one or two sentences. The agent brief
-  that `/triage` posts is the exception.
+- Keep comments on issues and PRs to one or two sentences. Comments that
+  `/triage` posts follow its own templates.
 
 ## Agent skills
 
@@ -89,3 +83,7 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Triage in this repo
+
+Older GNOME versions, standing requests, reproducing bugs, outside pull requests, and the repo's other labels. See `docs/agents/triage.md`.
