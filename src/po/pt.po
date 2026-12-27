@@ -5,13 +5,14 @@
 # Cesar H <estagiariocesar@gmail.com>, 2024.
 # Luccas Lopes <lopesluccassilva@gmail.com>, 2024.
 # Emanoel Rodrigues Aires <emanoelairesrodrigues@gmail.com>, 2024.
+# ssantos <ssantos@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: 1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-25 01:03+0900\n"
-"PO-Revision-Date: 2024-09-24 20:10+0000\n"
-"Last-Translator: Emanoel Rodrigues Aires <emanoelairesrodrigues@gmail.com>\n"
+"PO-Revision-Date: 2026-12-11 23:49+0000\n"
+"Last-Translator: ssantos <ssantos@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/gnome-ext-"
 "hanabi/gnome-ext-hanabi/pt/>\n"
 "Language: pt\n"
@@ -19,7 +20,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.8-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: src/panelMenu.ts:73 src/panelMenu.ts:87
 msgid "Pause"
@@ -142,7 +143,7 @@ msgstr "Plugin VA Experimental"
 msgid ""
 "Enable VA decoders which improve performance for Intel/AMD Wayland users"
 msgstr ""
-"Habilitar decodificadores VA que melhoram o desempenho para usuários de "
+"Ativar decodificadores VA que melhoram o desempenho para utilizadores de "
 "Wayland com Intel/AMD"
 
 #: src/prefs.ts:78
@@ -228,7 +229,7 @@ msgstr "Abrir"
 
 #: src/prefs.ts:182
 msgid "Open File"
-msgstr "Abrir arquivo"
+msgstr "Abrir ficheiro"
 
 #: src/prefs.ts:201
 msgid "Change Wallpaper Directory Path"

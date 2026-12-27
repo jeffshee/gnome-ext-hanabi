@@ -1,0 +1,13 @@
+# GNOME Shell environment for headless.sh. Built by run.sh.
+ARG FEDORA
+FROM registry.fedoraproject.org/fedora:${FEDORA}
+RUN dnf -y install --setopt=install_weak_deps=False \
+        gnome-shell gjs gtk4 libadwaita dbus-daemon procps-ng \
+        python3-dbusmock upower adwaita-icon-theme \
+        mesa-dri-drivers mesa-libEGL mesa-libGL \
+        gstreamer1 gstreamer1-plugins-base gstreamer1-plugins-good \
+        gstreamer1-plugins-bad-free gstreamer1-plugin-gtk4 \
+    && dnf clean all
+RUN gst-launch-1.0 -q videotestsrc num-buffers=150 pattern=smpte \
+        ! video/x-raw,width=320,height=180,framerate=30/1 \
+        ! videoconvert ! vp8enc ! webmmux ! filesink location=/test.webm

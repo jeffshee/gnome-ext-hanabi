@@ -49,6 +49,7 @@ export class GnomeShellOverride {
     // Settings and its tracked signal connections.
     private settings: Gio.Settings;
     private settingsChangedIds: number[] = [];
+    private isEnabled = false;
 
     // Set by activate(). The overrides are installed earlier, in enable(), but they
     // only inject live wallpapers once this is true.
@@ -107,6 +108,12 @@ export class GnomeShellOverride {
     // method it saved and removes these overrides too (background-logo does this on
     // every screen lock).
     enable(): void {
+        // InjectionManager saves only the latest method per name, so a second install
+        // would treat the first override as the original and clear() would restore it.
+        if (this.isEnabled)
+            return;
+        this.isEnabled = true;
+
         logger.debug('Installing overrides');
 
         // eslint-disable-next-line @typescript-eslint/no-this-alias
@@ -297,6 +304,7 @@ export class GnomeShellOverride {
 
     disable(): void {
         logger.debug('Removing overrides');
+        this.isEnabled = false;
         this.isActive = false;
 
         for (const id of this.settingsChangedIds)
