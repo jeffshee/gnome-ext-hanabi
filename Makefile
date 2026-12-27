@@ -8,7 +8,7 @@ help:
 	@echo "Targets:"
 	@echo "  build      Build the TypeScript sources"
 	@echo "  typecheck  Type-check without emitting"
-	@echo "  smoke      Test on headless GNOME Shell in containers (needs podman)"
+	@echo "  smoke      Test on headless GNOME Shell in containers (needs podman or docker)"
 	@echo "  install    Build and install the extension"
 	@echo "  clean      Remove build artifacts (.build, src/_build)"
 	@echo "  enable     Enable the extension"

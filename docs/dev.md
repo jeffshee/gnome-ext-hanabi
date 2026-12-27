@@ -21,12 +21,12 @@ Run `make help` to see all available targets.
 ## Smoke test
 
 `make smoke` builds the extension and runs it on headless GNOME Shell 50 and 51
-in containers, without touching your desktop session. It needs podman; the first
-run also downloads and builds the images. To test one version, run
+in containers, without touching your desktop session. It needs podman or docker; the
+first run also downloads and builds the images. To test one version, run
 `tests/smoke/run.sh 51`.
 
 The images are cached. To pick up a newer GNOME point release, remove them with
-`podman rmi hanabi-smoke:50 hanabi-smoke:51` and run the test again.
+`podman rmi hanabi-smoke:50 hanabi-smoke:51` (or `docker rmi`) and run the test again.
 
 It checks that the extension loads and paints, survives being disabled and
 re-enabled, and never leaves extra renderers running. It uses software rendering

@@ -3,10 +3,13 @@
 # desktop session is never touched. Versions run in parallel.
 #
 # Usage: tests/smoke/run.sh [50] [51]
+# Environment: CONTAINER_ENGINE (default: podman if installed, else docker)
 
 set -euo pipefail
 
-command -v podman >/dev/null || { echo "podman is required" >&2; exit 2; }
+ENGINE=${CONTAINER_ENGINE:-$(command -v podman docker | head -n 1 || true)}
+[ -n "$ENGINE" ] || { echo "podman or docker is required" >&2; exit 2; }
+command -v "$ENGINE" >/dev/null || { echo "$ENGINE not found" >&2; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 
@@ -28,8 +31,9 @@ trap 'rm -rf "$TMP"' EXIT
 
 run_version() {
     local image="hanabi-smoke:$1"
-    podman build -q --build-arg FEDORA="${FEDORA[$1]}" -t "$image" "$HERE" &&
-        timeout 150 podman run --rm --security-opt label=disable \
+    "$ENGINE" build -q --build-arg FEDORA="${FEDORA[$1]}" -t "$image" \
+        -f "$HERE/Containerfile" "$HERE" &&
+        timeout 150 "$ENGINE" run --rm --security-opt label=disable \
             -v "$HERE/headless.sh:/headless.sh:ro" -v "$TMP/prefix:/prefix:ro" \
             "$image" /headless.sh
 }
