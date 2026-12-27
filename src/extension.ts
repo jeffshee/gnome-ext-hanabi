@@ -54,11 +54,14 @@ export default class HanabiExtension extends Extension {
     private currentProcess: WaylandSubprocess | null = null;
     private launchRendererTimeoutId = 0;
     private reloadTime = RENDERER_RELOAD_DELAY_MS;
+    // Last seen monitor layout, to ignore 'monitors-changed' signals that change nothing.
+    private lastMonitorLayout = '';
     private rendererSuspended = false;
 
-    // Signal connections and the monitors-changed timeout, cleaned up in disable().
+    // Signal connections and pending timeouts, cleaned up in disable().
     private signalConnections: SignalConnection[] = [];
     private monitorsChangedTimeoutId = 0;
+    private startupTimeoutId = 0;
 
     getPlaybackState(): PlaybackState {
         return this.playbackState!;
@@ -95,32 +98,32 @@ export default class HanabiExtension extends Extension {
         if (Main.layoutManager._startingUp) {
             const startupCompleteId = Main.layoutManager.connect(
                 'startup-complete',
-                () => {
-                    GLib.timeout_add(
-                        GLib.PRIORITY_DEFAULT,
-                        this.settings!.get_int('startup-delay'),
-                        () => {
-                            this.innerEnable();
-                            return false;
-                        }
-                    );
-                }
+                () => this.scheduleInnerEnable()
             );
             this.signalConnections.push([Main.layoutManager, startupCompleteId]);
         } else {
-            GLib.timeout_add(
-                GLib.PRIORITY_DEFAULT,
-                this.settings.get_int('startup-delay'),
-                () => {
-                    this.innerEnable();
-                    return false;
-                }
-            );
+            this.scheduleInnerEnable();
         }
+    }
+
+    // A screen lock can cycle this extension through disable() and enable() several
+    // times in a row, so disable() must cancel this timeout.
+    // Otherwise innerEnable() runs once per cycle.
+    private scheduleInnerEnable(): void {
+        this.startupTimeoutId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            this.settings!.get_int('startup-delay'),
+            () => {
+                this.startupTimeoutId = 0;
+                this.innerEnable();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     private innerEnable(): void {
         logger.debug('Activating overrides and starting renderer');
+        this.lastMonitorLayout = this.getMonitorLayout();
         this.shellOverride!.enable();
         this.windowManager!.enable();
         this.autoPause!.enable();
@@ -135,6 +138,15 @@ export default class HanabiExtension extends Extension {
                     MONITORS_CHANGED_DEBOUNCE_MS,
                     () => {
                         this.monitorsChangedTimeoutId = 0;
+                        // 'monitors-changed' is also emitted without a real change
+                        // (e.g. by our own Blur my Shell workaround in gnomeShellOverride).
+                        // Only restart the renderer when the monitor layout really changed.
+                        const layout = this.getMonitorLayout();
+                        if (layout === this.lastMonitorLayout) {
+                            logger.debug('Monitor layout unchanged; keeping renderer');
+                            return GLib.SOURCE_REMOVE;
+                        }
+                        this.lastMonitorLayout = layout;
                         this.killCurrentProcess();
                         return GLib.SOURCE_REMOVE;
                     }
@@ -155,8 +167,10 @@ export default class HanabiExtension extends Extension {
         this.signalConnections.push([this.settings!, showOnLockScreenChangedId]);
 
         this.isEnabled = true;
-        if (this.launchRendererTimeoutId)
+        if (this.launchRendererTimeoutId) {
             GLib.source_remove(this.launchRendererTimeoutId);
+            this.launchRendererTimeoutId = 0;
+        }
 
         this.launchRenderer();
     }
@@ -200,6 +214,9 @@ export default class HanabiExtension extends Extension {
         const videoPath = this.settings.get_string('video-path');
         if (videoPath === '')
             this.openPreferences();
+
+        // Reassigning currentProcess below would lose track of a running renderer.
+        this.killCurrentProcess();
 
         logger.debug(`Launching renderer (video: ${videoPath})`);
 
@@ -251,6 +268,14 @@ export default class HanabiExtension extends Extension {
     disable(): void {
         logger.debug('Disabling');
 
+        // Cleared first so killCurrentProcess() doesn't re-arm the relaunch timeout.
+        this.isEnabled = false;
+
+        if (this.startupTimeoutId) {
+            GLib.source_remove(this.startupTimeoutId);
+            this.startupTimeoutId = 0;
+        }
+
         this.killCurrentProcess();
         this.rendererSuspended = false;
 
@@ -258,6 +283,8 @@ export default class HanabiExtension extends Extension {
         this.signalConnections = [];
 
         this.settings = null;
+        this.playbackState?.destroy();
+        this.playbackState = null;
         this.panelMenu?.disable();
         this.shellOverride?.disable();
         this.windowManager?.disable();
@@ -267,8 +294,12 @@ export default class HanabiExtension extends Extension {
             GLib.source_remove(this.monitorsChangedTimeoutId);
             this.monitorsChangedTimeoutId = 0;
         }
+    }
 
-        this.isEnabled = false;
+    private getMonitorLayout(): string {
+        return Main.layoutManager.monitors
+            .map(m => `${m.x},${m.y},${m.width}x${m.height}@${m.geometryScale}`)
+            .join(';');
     }
 
     private killCurrentProcess(): void {
@@ -327,7 +358,8 @@ export default class HanabiExtension extends Extension {
                         contents += String.fromCharCode(readData[i]);
                 }
             }
-            const path = `gjs ${GLib.build_filenamev([this.path, 'renderer', 'renderer.js'])}`;
+            // Must match the argv built in launchRenderer().
+            const path = `gjs -m ${GLib.build_filenamev([this.path, 'renderer', 'renderer.js'])}`;
             if (contents.startsWith(path)) {
                 logger.debug(`Killing orphaned renderer process (pid ${filename})`);
                 const proc = new Gio.Subprocess({argv: ['/bin/kill', filename]});
