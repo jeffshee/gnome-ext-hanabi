@@ -25,10 +25,14 @@ in containers, without touching your desktop session. It needs podman; the first
 run also downloads and builds the images. To test one version, run
 `tests/smoke/run.sh 51`.
 
+The images are cached. To pick up a newer GNOME point release, remove them with
+`podman rmi hanabi-smoke:50 hanabi-smoke:51` and run the test again.
+
 It checks that the extension loads and paints, survives being disabled and
 re-enabled, and never leaves extra renderers running. It uses software rendering
-and one virtual monitor, so still check the overview, lock screen, multiple
-monitors and video decoding by hand.
+and one virtual monitor, and does not look at errors inside the renderer, so
+still check the overview, lock screen, multiple monitors and video decoding by
+hand.
 
 ## Release
 

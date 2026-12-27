@@ -69,6 +69,7 @@ shell_eval() {
         -m org.gnome.Shell.Eval "$1" | grep -q '^(true' || fail "Eval failed: $1"
 }
 
+# The checks below read Hanabi's debug log, so they depend on these messages.
 APPLIED='Hanabi: \(wallpaper\) Wallpaper applied'
 LAUNCHED='Hanabi: \(extension\) Launching renderer'
 
