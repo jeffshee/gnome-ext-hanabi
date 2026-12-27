@@ -51,6 +51,10 @@ export class GnomeShellOverride {
     private settingsChangedIds: number[] = [];
     private isEnabled = false;
 
+    // Set by activate(). The overrides are installed earlier, in enable(), but they
+    // only inject live wallpapers once this is true.
+    private isActive = false;
+
     constructor(settings: Gio.Settings) {
         this.settings = settings;
     }
@@ -98,6 +102,11 @@ export class GnomeShellOverride {
         });
     }
 
+    // Call this synchronously from the extension's enable(). GNOME Shell only rebases
+    // extensions that come later in its enable order. If these overrides are installed
+    // after an extension that comes later in that order, its disable() puts back the
+    // method it saved and removes these overrides too (background-logo does this on
+    // every screen lock).
     enable(): void {
         // InjectionManager saves only the latest method per name, so a second install
         // would treat the first override as the original and clear() would restore it.
@@ -120,6 +129,9 @@ export class GnomeShellOverride {
             originalMethod => {
                 return function (this: Background.BackgroundManager) {
                     const backgroundActor = originalMethod.call(this);
+
+                    if (!thisRef.isActive)
+                        return backgroundActor;
 
                     const isLockScreen = (this._container as (Clutter.Actor & { style_class?: string }) | null)?.style_class?.includes('screen-shield-background') ?? false;
                     if (isLockScreen && !thisRef.settings.get_boolean('show-on-lock-screen')) {
@@ -274,6 +286,12 @@ export class GnomeShellOverride {
                 };
             }
         );
+    }
+
+    activate(): void {
+        if (this.isActive)
+            return;
+        this.isActive = true;
 
         this.settingsChangedIds.push(
             this.settings.connect('changed::show-on-lock-screen', () => {
@@ -287,6 +305,7 @@ export class GnomeShellOverride {
     disable(): void {
         logger.debug('Removing overrides');
         this.isEnabled = false;
+        this.isActive = false;
 
         for (const id of this.settingsChangedIds)
             this.settings.disconnect(id);
