@@ -6,6 +6,7 @@ Common development tasks are available via `make`:
 | --------------- | ------------------------------------------------ |
 | `make build`    | Build the TypeScript sources                     |
 | `make typecheck`| Type-check without emitting                      |
+| `make smoke`    | Test on headless GNOME Shell 50 and 51           |
 | `make install`  | Build and install the extension                  |
 | `make enable`   | Enable the extension                             |
 | `make disable`  | Disable the extension                            |
@@ -16,6 +17,18 @@ Common development tasks are available via `make`:
 | `make merge-po` | Regenerate `.pot` and merge into all `.po` files |
 
 Run `make help` to see all available targets.
+
+## Smoke test
+
+`make smoke` builds the extension and runs it on headless GNOME Shell 50 and 51
+in containers, without touching your desktop session. It needs podman; the first
+run also downloads and builds the images. To test one version, run
+`tests/smoke/run.sh 51`.
+
+It checks that the extension loads and paints, survives being disabled and
+re-enabled, and never leaves extra renderers running. It uses software rendering
+and one virtual monitor, so still check the overview, lock screen, multiple
+monitors and video decoding by hand.
 
 ## Release
 
