@@ -33,8 +33,8 @@ Please click on the image to view _(redirect to YouTube)_
 > The TypeScript rewrite has landed on the main branch~ ✨
 > Better type safety and maintainability, targeting **GNOME 50+, Wayland only**.
 >
-> The `javascript` branch is in **maintenance mode** for GNOME 45–50 — bugs still
-> get fixed there, but no new fireworks. (・ω・)ノ
+> Still on GNOME 45–49? The `javascript` branch is there for you in its final
+> form — new fixes and fireworks launch from `main`. (・ω・)ノ
 
 ## GNOME Shell Support
 
