@@ -19,6 +19,7 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 
 import {Logger} from './logger.js';
 
@@ -143,32 +144,17 @@ function getFboOffset(actor: Clutter.Actor): [number, number] {
     return [Math.trunc(x1 - box.x1), Math.trunc(y1 - box.y1)];
 }
 
-// GNOME Shell 51 removed Shell.GLSLEffect, so the effect is now a
-// Clutter.ShaderEffect. The old vfunc_build_pipeline()/add_glsl_snippet() pair
-// is replaced by vfunc_get_static_snippet(), which Clutter calls at most once
-// per subclass and caches, then attaches to each instance's pipeline before
-// painting.
-function getStaticSnippet(): Cogl.Snippet {
-    // Hook semantics are unchanged: COGL_SNIPPET_HOOK_FRAGMENT with a 'post'
-    // string is the same insertion point as the previous
-    // add_glsl_snippet(..., is_replace = false) call, so the generated
-    // fragment shader still computes cogl_color_out first and this code then
-    // clips/outlines it. The cogl_* builtins (cogl_tex_coord0_in,
-    // cogl_color_out) are required rather than gl_* names, since a snippet is
-    // not a standalone GLSL shader.
-    //
-    // Cogl.Snippet is constructed with the introspected CoglSnippet constructor
-    // (Cogl.Snippet.new) rather than `new Cogl.Snippet(...)`: the latter takes a
-    // GObject property bag and CoglSnippet exposes no construct properties.
-    return Cogl.Snippet.new(
-        Cogl.SnippetHook.FRAGMENT,
-        fragmentShaderDeclarations,
-        fragmentShaderCode
-    );
-}
+// GNOME Shell 51 removed Shell.GLSLEffect in favor of Clutter.ShaderEffect,
+// whose snippet vfunc and uniform setters do not exist on 50. Everything shared
+// lives in the base class; the subclasses below only adapt those two APIs.
+// Both parents derive from Clutter.OffscreenEffect, which is all the base uses.
+const hasGLSLEffect = Boolean(Shell.GLSLEffect);
+const ParentEffect = (
+    hasGLSLEffect ? Shell.GLSLEffect : Clutter.ShaderEffect
+) as typeof Clutter.OffscreenEffect;
 
-export const RoundedCornersEffect = GObject.registerClass(
-    class RoundedCornersEffect extends Clutter.ShaderEffect {
+const RoundedCornersEffectBase = GObject.registerClass(
+    class RoundedCornersEffectBase extends ParentEffect {
         // Pending debounced log timers, keyed by label.
         private logTimeouts = new Map<string, number>();
 
@@ -200,28 +186,9 @@ export const RoundedCornersEffect = GObject.registerClass(
             );
         }
 
-        vfunc_get_static_snippet(): Cogl.Snippet {
-            return getStaticSnippet();
-        }
-
-        // Clutter 51 provides clutter_shader_effect_set_uniform_float() (confirmed
-        // in the installed Clutter-51 GIR and at runtime under gjs), but the
-        // @girs/clutter-18 typings this repo resolves gi://Clutter to predate it,
-        // and that older Clutter.ShaderEffect exposed no uniform setters at all.
-        // The cast keeps the call type-checked against the real runtime signature
-        // without an ambient augmentation, which cannot target tsconfig
-        // path-mapped modules. Drop the cast and this wrapper once the repo moves
-        // to the @girs 51 typings.
-        private setUniform(name: string, nComponents: number, value: number[]): void {
-            (
-                this as unknown as {
-                    set_uniform_float(
-                        name: string,
-                        nComponents: number,
-                        value: number[]
-                    ): void;
-                }
-            ).set_uniform_float(name, nComponents, value);
+        // Implemented by the per-API subclasses.
+        setUniform(_name: string, _value: number[]): void {
+            throw new GObject.NotImplementedError();
         }
 
         // The shader compares texture coordinates (converted to texture pixels
@@ -267,35 +234,16 @@ export const RoundedCornersEffect = GObject.registerClass(
             this.textureOffsetY = offsetY;
             this.debugDebounced('textureMapping', width, height, scale, offsetX, offsetY);
 
-            // Clutter.ShaderEffect has no get_uniform_location(); uniforms are
-            // addressed by name and Cogl resolves the location when the
-            // pipeline is painted.
-            this.setUniform(
-                'pixel_step',
-                2,
-                [1.0 / width, 1.0 / height]
-            );
+            this.setUniform('pixel_step', [1.0 / width, 1.0 / height]);
             const [x1, y1, x2, y2] = this.bounds;
-            this.setUniform(
-                'bounds',
-                4,
-                [
-                    (x1 - offsetX) * scale,
-                    (y1 - offsetY) * scale,
-                    (x2 - offsetX) * scale,
-                    (y2 - offsetY) * scale,
-                ]
-            );
-            this.setUniform(
-                'clip_radius',
-                1,
-                [this.clipRadius * scale]
-            );
-            this.setUniform(
-                'border_stroke',
-                1,
-                [this.borderStroke * scale]
-            );
+            this.setUniform('bounds', [
+                (x1 - offsetX) * scale,
+                (y1 - offsetY) * scale,
+                (x2 - offsetX) * scale,
+                (y2 - offsetY) * scale,
+            ]);
+            this.setUniform('clip_radius', [this.clipRadius * scale]);
+            this.setUniform('border_stroke', [this.borderStroke * scale]);
         }
 
         setBounds(bounds: number[]): void {
@@ -318,13 +266,63 @@ export const RoundedCornersEffect = GObject.registerClass(
 
         setBorderColor(color: number[]): void {
             this.debugDebounced('borderColor', ...color);
-            this.setUniform(
-                'border_color',
-                4,
-                color
+            this.setUniform('border_color', color);
+        }
+    }
+);
+
+// GNOME 50. Remove together with hasGLSLEffect when 50 support is dropped.
+const createGLSLEffect = () => GObject.registerClass(
+    class RoundedCornersGLSLEffect extends RoundedCornersEffectBase {
+        vfunc_build_pipeline(): void {
+            (this as unknown as Shell.GLSLEffect).add_glsl_snippet(
+                Cogl.SnippetHook.FRAGMENT,
+                fragmentShaderDeclarations,
+                fragmentShaderCode,
+                false
+            );
+        }
+
+        setUniform(name: string, value: number[]): void {
+            const effect = this as unknown as Shell.GLSLEffect;
+            effect.set_uniform_float(
+                effect.get_uniform_location(name),
+                value.length,
+                value
             );
         }
     }
 );
+
+// Missing from the GNOME 50 typings (@girs/clutter-18).
+interface ShaderEffectUniforms {
+    set_uniform_float(name: string, nComponents: number, value: number[]): void;
+}
+
+// GNOME 51 and later.
+const createShaderEffect = () => GObject.registerClass(
+    class RoundedCornersShaderEffect extends RoundedCornersEffectBase {
+        // The third argument is the snippet's "post" string, matching
+        // add_glsl_snippet() with is_replace = false. Use Cogl.Snippet.new():
+        // `new Cogl.Snippet()` expects a GObject property bag.
+        vfunc_get_static_snippet(): Cogl.Snippet {
+            return Cogl.Snippet.new(
+                Cogl.SnippetHook.FRAGMENT,
+                fragmentShaderDeclarations,
+                fragmentShaderCode
+            );
+        }
+
+        setUniform(name: string, value: number[]): void {
+            (this as unknown as ShaderEffectUniforms)
+                .set_uniform_float(name, value.length, value);
+        }
+    }
+);
+
+// Registering a vfunc the parent lacks throws, so only create the matching one.
+export const RoundedCornersEffect = hasGLSLEffect
+    ? createGLSLEffect()
+    : createShaderEffect();
 
 export type RoundedCornersEffect = InstanceType<typeof RoundedCornersEffect>;
