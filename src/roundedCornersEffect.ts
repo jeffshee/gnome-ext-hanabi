@@ -144,8 +144,17 @@ function getFboOffset(actor: Clutter.Actor): [number, number] {
     return [Math.trunc(x1 - box.x1), Math.trunc(y1 - box.y1)];
 }
 
-export const RoundedCornersEffect = GObject.registerClass(
-    class RoundedCornersEffect extends Shell.GLSLEffect {
+// GNOME Shell 51 removed Shell.GLSLEffect in favor of Clutter.ShaderEffect,
+// whose snippet vfunc and uniform setters do not exist on 50. Everything shared
+// lives in the base class; the subclasses below only adapt those two APIs.
+// Both parents derive from Clutter.OffscreenEffect, which is all the base uses.
+const hasGLSLEffect = Boolean(Shell.GLSLEffect);
+const ParentEffect = (
+    hasGLSLEffect ? Shell.GLSLEffect : Clutter.ShaderEffect
+) as typeof Clutter.OffscreenEffect;
+
+const RoundedCornersEffectBase = GObject.registerClass(
+    class RoundedCornersEffectBase extends ParentEffect {
         // Pending debounced log timers, keyed by label.
         private logTimeouts = new Map<string, number>();
 
@@ -177,13 +186,9 @@ export const RoundedCornersEffect = GObject.registerClass(
             );
         }
 
-        vfunc_build_pipeline(): void {
-            this.add_glsl_snippet(
-                Cogl.SnippetHook.FRAGMENT,
-                fragmentShaderDeclarations,
-                fragmentShaderCode,
-                false
-            );
+        // Implemented by the per-API subclasses.
+        setUniform(_name: string, _value: number[]): void {
+            throw new GObject.NotImplementedError();
         }
 
         // The shader compares texture coordinates (converted to texture pixels
@@ -229,32 +234,16 @@ export const RoundedCornersEffect = GObject.registerClass(
             this.textureOffsetY = offsetY;
             this.debugDebounced('textureMapping', width, height, scale, offsetX, offsetY);
 
-            this.set_uniform_float(
-                this.get_uniform_location('pixel_step'),
-                2,
-                [1.0 / width, 1.0 / height]
-            );
+            this.setUniform('pixel_step', [1.0 / width, 1.0 / height]);
             const [x1, y1, x2, y2] = this.bounds;
-            this.set_uniform_float(
-                this.get_uniform_location('bounds'),
-                4,
-                [
-                    (x1 - offsetX) * scale,
-                    (y1 - offsetY) * scale,
-                    (x2 - offsetX) * scale,
-                    (y2 - offsetY) * scale,
-                ]
-            );
-            this.set_uniform_float(
-                this.get_uniform_location('clip_radius'),
-                1,
-                [this.clipRadius * scale]
-            );
-            this.set_uniform_float(
-                this.get_uniform_location('border_stroke'),
-                1,
-                [this.borderStroke * scale]
-            );
+            this.setUniform('bounds', [
+                (x1 - offsetX) * scale,
+                (y1 - offsetY) * scale,
+                (x2 - offsetX) * scale,
+                (y2 - offsetY) * scale,
+            ]);
+            this.setUniform('clip_radius', [this.clipRadius * scale]);
+            this.setUniform('border_stroke', [this.borderStroke * scale]);
         }
 
         setBounds(bounds: number[]): void {
@@ -277,13 +266,63 @@ export const RoundedCornersEffect = GObject.registerClass(
 
         setBorderColor(color: number[]): void {
             this.debugDebounced('borderColor', ...color);
-            this.set_uniform_float(
-                this.get_uniform_location('border_color'),
-                4,
-                color
+            this.setUniform('border_color', color);
+        }
+    }
+);
+
+// GNOME 50. Remove together with hasGLSLEffect when 50 support is dropped.
+const createGLSLEffect = () => GObject.registerClass(
+    class RoundedCornersGLSLEffect extends RoundedCornersEffectBase {
+        vfunc_build_pipeline(): void {
+            (this as unknown as Shell.GLSLEffect).add_glsl_snippet(
+                Cogl.SnippetHook.FRAGMENT,
+                fragmentShaderDeclarations,
+                fragmentShaderCode,
+                false
+            );
+        }
+
+        setUniform(name: string, value: number[]): void {
+            const effect = this as unknown as Shell.GLSLEffect;
+            effect.set_uniform_float(
+                effect.get_uniform_location(name),
+                value.length,
+                value
             );
         }
     }
 );
+
+// Missing from the GNOME 50 typings (@girs/clutter-18).
+interface ShaderEffectUniforms {
+    set_uniform_float(name: string, nComponents: number, value: number[]): void;
+}
+
+// GNOME 51 and later.
+const createShaderEffect = () => GObject.registerClass(
+    class RoundedCornersShaderEffect extends RoundedCornersEffectBase {
+        // The third argument is the snippet's "post" string, matching
+        // add_glsl_snippet() with is_replace = false. Use Cogl.Snippet.new():
+        // `new Cogl.Snippet()` expects a GObject property bag.
+        vfunc_get_static_snippet(): Cogl.Snippet {
+            return Cogl.Snippet.new(
+                Cogl.SnippetHook.FRAGMENT,
+                fragmentShaderDeclarations,
+                fragmentShaderCode
+            );
+        }
+
+        setUniform(name: string, value: number[]): void {
+            (this as unknown as ShaderEffectUniforms)
+                .set_uniform_float(name, value.length, value);
+        }
+    }
+);
+
+// Registering a vfunc the parent lacks throws, so only create the matching one.
+export const RoundedCornersEffect = hasGLSLEffect
+    ? createGLSLEffect()
+    : createShaderEffect();
 
 export type RoundedCornersEffect = InstanceType<typeof RoundedCornersEffect>;
