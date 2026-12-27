@@ -2,12 +2,13 @@ UUID    := hanabi-extension@jeffshee.github.io
 POT_DIR := src/po
 POT_FILE := $(POT_DIR)/$(UUID).pot
 
-.PHONY: build typecheck install clean enable disable prefs reset uninstall renderer log lint lint-fix pot merge-po help
+.PHONY: build typecheck smoke install clean enable disable prefs reset uninstall renderer log lint lint-fix pot merge-po help
 
 help:
 	@echo "Targets:"
 	@echo "  build      Build the TypeScript sources"
 	@echo "  typecheck  Type-check without emitting"
+	@echo "  smoke      Test on headless GNOME Shell in containers (needs podman or docker)"
 	@echo "  install    Build and install the extension"
 	@echo "  clean      Remove build artifacts (.build, src/_build)"
 	@echo "  enable     Enable the extension"
@@ -31,6 +32,9 @@ build: node_modules
 
 typecheck: node_modules
 	npm run typecheck
+
+smoke: node_modules
+	tests/smoke/run.sh
 
 install: build
 	rm -rf .build
